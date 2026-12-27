@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظّمي — كل حاجة في مكان واحد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#6366f1; --primary2:#8b5cf6;
+  --green:#16a34a; --amber:#d97706; --red:#dc2626;
+  --bg:#f2f4fa; --card:#ffffff; --text:#1e2235; --muted:#6b7280; --line:#eceef5;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{
+  margin:0; font-family:'Cairo',system-ui,sans-serif; color:var(--text);
+  background: linear-gradient(160deg,#eef1fb 0%,#f7f4ef 100%);
+  min-height:100vh; padding-bottom:120px;
+}
+.wrap{max-width:640px; margin:0 auto; padding:20px 16px}
+header.top{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px}
+.logo{font-size:26px; font-weight:800}
+.logo span{background:linear-gradient(135deg,var(--primary),var(--primary2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.today-date{background:rgba(255,255,255,.75); backdrop-filter:blur(8px); border:1px solid #fff; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; color:var(--muted); box-shadow:0 2px 10px rgba(30,34,53,.06)}
+.page{display:none}
+.page.active{display:block; animation:fade .35s ease}
+@keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.card{background:var(--card); border-radius:22px; padding:18px; margin-bottom:14px; box-shadow:0 6px 24px rgba(30,34,53,.07); border:1px solid #f2f3f9}
+.card h3{margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px}
+.card h3 .icon{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; font-size:17px; background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff}
+.muted{color:var(--muted); font-size:12.5px}
+.big-num{font-size:30px; font-weight:800}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.chip{display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap}
+.chip.green{background:#e8f7ee; color:var(--green)}
+.chip.amber{background:#fdf3e3; color:var(--amber)}
+.chip.red{background:#fdeaea; color:var(--red)}
+.chip.gray{background:#f1f2f6; color:var(--muted)}
+.chip.blue{background:#eceefe; color:var(--primary)}
+.progress{height:10px; background:#eef0f6; border-radius:99px; overflow:hidden; margin:8px 0 4px}
+.progress > i{display:block; height:100%; border-radius:99px; transition:width .5s ease}
+.progress.green > i{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.progress.amber > i{background:linear-gradient(90deg,#fbbf24,#d97706)}
+.progress.red > i{background:linear-gradient(90deg,#f87171,#dc2626)}
+.bar-label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700}
+form.inline{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+input,select,textarea{font-family:inherit; font-size:14px; padding:10px 12px; border-radius:14px; border:1.5px solid #e3e6f0; background:#fafbfe; color:var(--text); outline:none; flex:1; min-width:0}
+input:focus,select:focus{border-color:var(--primary); background:#fff}
+.btn{border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:14px; padding:10px 18px; border-radius:14px; background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff; box-shadow:0 4px 14px rgba(99,102,241,.35); transition:transform .15s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:#f1f2f7; color:var(--text); box-shadow:none}
+.btn.danger{background:#fdeaea; color:var(--red); box-shadow:none}
+.btn.sm{padding:7px 12px; font-size:12.5px; border-radius:10px}
+.icon-btn{border:0; background:#f1f2f7; width:32px; height:32px; border-radius:10px; cursor:pointer; font-size:14px; display:grid; place-items:center}
+.del{border:0; background:transparent; color:#c2c6d4; cursor:pointer; font-size:16px}
+.del:hover{color:var(--red)}
+/* Bottom pill nav */
+.nav{position:fixed; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:2px; padding:7px; border-radius:999px;
+  background:rgba(255,255,255,.55); backdrop-filter:blur(20px) saturate(1.5); -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.8); box-shadow:0 14px 44px rgba(30,34,53,.22); z-index:50; max-width:calc(100vw - 20px)}
+.nav button{position:relative; z-index:2; border:0; background:transparent; padding:9px 13px; border-radius:999px; color:var(--muted); font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px; transition:color .3s; white-space:nowrap}
+.nav button.active{color:#fff}
+.nav button .emo{font-size:15px}
+.nav-indicator{position:absolute; top:7px; bottom:7px; left:0; width:0; border-radius:999px; background:linear-gradient(135deg,var(--primary),var(--primary2)); box-shadow:0 6px 18px rgba(99,102,241,.5); transition:left .38s cubic-bezier(.65,0,.35,1), width .38s cubic-bezier(.65,0,.35,1); z-index:1}
+.badge{background:var(--red); color:#fff; border-radius:99px; font-size:10px; min-width:17px; height:17px; display:grid; place-items:center; padding:0 4px}
+/* Modal */
+.overlay{position:fixed; inset:0; background:rgba(20,22,40,.45); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px}
+.overlay.open{display:flex}
+.modal{background:#fff; border-radius:26px; padding:24px; width:100%; max-width:430px; max-height:85vh; overflow:auto; box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 16px; font-size:18px}
+.field{margin-bottom:12px}
+.field label{display:block; font-size:12.5px; font-weight:700; margin-bottom:5px; color:var(--muted)}
+.field input,.field select{width:100%; flex:none}
+.modal-actions{display:flex; gap:8px; margin-top:16px}
+.hero{background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; border-radius:22px; padding:20px; margin-bottom:14px; box-shadow:0 10px 30px rgba(99,102,241,.35); position:relative; overflow:hidden}
+.hero::after{content:''; position:absolute; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.12); top:-70px; left:-50px}
+.hero h2{margin:0 0 4px; font-size:19px; position:relative}
+.hero p{margin:0; font-size:13px; opacity:.92; position:relative}
+.hero .amt{font-size:32px; font-weight:800; margin-top:8px; position:relative}
+.section-title{font-size:15px; font-weight:800; margin:16px 4px 8px; display:flex; align-items:center; gap:8px}
+.section-title::after{content:''; flex:1; height:2px; background:var(--line); border-radius:9px}
+.done-t{text-decoration:line-through; color:#a6abbc}
+.task-check{width:24px; height:24px; accent-color:var(--primary); cursor:pointer; flex-shrink:0}
+.entry-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px}
+.entry-row:last-child{border:0}
+.empty{padding:22px; text-align:center; color:#a6abbc; font-size:13.5px; background:#fafbfe; border-radius:16px; border:1.5px dashed #e3e6f0}
+@media(max-width:480px){ .nav button{padding:9px 10px; font-size:11.5px} .nav button .lbl{display:none} .nav button.active .lbl{display:inline} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo">منظّمي <span>🎓</span></div>
+  <div class="today-date" id="topDate"></div>
+</header>
+
+<!-- ============ TODAY ============ -->
+<section class="page active" id="page-today">
+  <div class="hero">
+    <h2 id="greet">أهلاً بيك 👋</h2>
+    <p id="heroSub"></p>
+    <div class="amt" id="heroExam"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🍔</span> مصروف الأكل النهارده
+      <button class="icon-btn" style="margin-inline-start:auto" onclick="editFoodLimit()" title="تعديل الحد">✏️</button>
+    </h3>
+    <div class="bar-label"><span>صرفت: <b id="foodTodaySpent">٠</b> ج.م</span><span>الحد: <b id="foodTodayLimit">٠</b> ج.م</span></div>
+    <div class="progress green" id="foodTodayBar"><i style="width:0%"></i></div>
+    <div class="muted" id="foodTodayHint"></div>
+    <form class="inline" onsubmit="return addFood(event)">
+      <input type="number" id="foodAmount" inputmode="decimal" step="any" min="0" placeholder="المبلغ (ج.م)" required>
+      <input type="text" id="foodNote" placeholder="ملاحظة (اختياري)" style="flex:1.2">
+      <button class="btn" type="submit">سجّل ✚</button>
+    </form>
+    <div id="foodTodayList"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📊</span> الأكل أسبوعي وشهري</h3>
+    <div class="bar-label"><span>الأسبوع ده (السبت – الجمعة)</span><span><b id="foodWeekSpent">٠</b> / <span id="foodWeekLimit">٠</span> ج.م</span></div>
+    <div class="progress green" id="foodWeekBar"><i style="width:0%"></i></div>
+    <div class="bar-label" style="margin-top:12px"><span>الشهر ده</span><span><b id="foodMonthSpent">٠</b> / <span id="foodMonthLimit">٠</span> ج.م</span></div>
+    <div class="progress green" id="foodMonthBar"><i style="width:0%"></i></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">⏳</span> قريباً</h3>
+    <div id="soonList"></div>
+  </div>
+</section>
+
+<!-- ============ SCHEDULE ============ -->
+<section class="page" id="page-schedule">
+  <div class="hero">
+    <h2>🗓️ جدول الامتحانات</h2>
+    <p>الفرقة التانية — ذكاء اصطناعي · كل الامتحانات من ١٢ لـ ٢ ظهراً</p>
+  </div>
+  <div class="card">
+    <h3><span class="icon">📝</span> المواد
+      <button class="btn sm" style="margin-inline-start:auto" onclick="addExam()">＋ إضافة</button>
+    </h3>
+    <div id="examList"></div>
+  </div>
+</section>
+
+<!-- ============ MONEY ============ -->
+<section class="page" id="page-money">
+  <div class="card">
+    <h3><span class="icon">💰</span> الدخل
+      <button class="icon-btn" style="margin-inline-start:auto" onclick="editIncome()">✏️</button>
+    </h3>
+    <div class="row"><span class="muted">المصروف الأسبوعي</span><b class="big-num" id="incWeekly">٠</b></div>
+    <div class="row"><span class="muted">المتوقع الشهر ده <span id="incFridays"></span></span><b id="incMonthly">٠</b></div>
+    <div class="row"><span>الدخل الجاي <span class="chip blue" id="incCountdown"></span></span><b id="incNextDate"></b></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">📌</span> المصاريف الثابتة</h3>
+    <div id="fixedList"></div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="addFixed()">＋ إضافة مصروف ثابت</button>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">🧾</span> مصاريف مخططة قادمة</h3>
+    <div id="plannedList"></div>
+    <form class="inline" onsubmit="return addPlanned(event)">
+      <input type="text" id="plannedName" placeholder="الاسم" required>
+      <input type="number" id="plannedAmount" inputmode="decimal" step="any" min="0" placeholder="المبلغ" required style="max-width:110px">
+      <input type="date" id="plannedDate" required style="max-width:150px">
+      <button class="btn sm" type="submit">✚</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">💵</span> المتبقي من الشهر</h3>
+    <div class="row"><span class="muted">دخل الشهر المتوقع</span><b id="calcIncome">٠</b></div>
+    <div class="row"><span class="muted">المصاريف الثابتة (سكن + إنترنت)</span><b id="calcFixed">٠</b></div>
+    <div class="row"><span class="muted">المصاريف المخططة</span><b id="calcPlanned">٠</b></div>
+    <div class="row" style="font-size:16px"><b>المتبقي قبل المواصلات</b><b class="big-num" id="calcLeft">٠</b></div>
+    <div class="muted" id="calcLeftTransport" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="icon">✨</span> زيادات ممكن تجي</h3>
+    <p class="muted" style="margin-top:-6px">أي فلوس زيادة توصلك سجّلها هنا وهتتحسب مع دخل الشهر.</p>
+    <div id="extrasList"></div>
+    <form class="inline" onsubmit="return addExtra(event)">
+      <input type="number" id="extraAmount" inputmode="decimal" step="any" min="0" placeholder="المبلغ" required style="max-width:110px">
+      <input type="text" id="extraNote" placeholder="منين / إيه (اختياري)">
+      <button class="btn sm" type="submit">✚</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ SUBSCRIPTIONS ============ -->
+<section class="page" id="page-subs">
+  <div class="card">
+    <h3><span class="icon">🔁</span> الاشتراكات</h3>
+    <div class="row" style="padding-top:0"><span class="muted">إجمالي الاشتراكات النشطة شهرياً</span><b class="big-num" id="subsTotal">٠</b></div>
+    <div class="muted" id="subsActiveCount"></div>
+    <div id="subsList" style="margin-top:8px"></div>
+    <button class="btn ghost sm" style="margin-top:12px" onclick="addSub()">＋ إضافة اشتراك</button>
+  </div>
+</section>
+
+<!-- ============ TASKS ============ -->
+<section class="page" id="page-tasks">
+  <div class="hero">
+    <h2>✅ المهام</h2>
+    <p id="taskProgress">٠ من ٠</p>
+    <div class="progress" style="background:rgba(255,255,255,.25)"><i id="taskBar" style="width:0%; background:#fff"></i></div>
+  </div>
+  <div class="card">
+    <h3><span class="icon">📚</span> مهمتي</h3>
+    <form class="inline" onsubmit="return addTask(event)">
+      <input type="text" id="taskText" placeholder="مهمة جديدة..." required>
+      <input type="date" id="taskDue" required style="max-width:150px">
+      <button class="btn sm" type="submit">✚</button>
+    </form>
+    <div id="taskList" style="margin-top:12px"></div>
+  </div>
+</section>
+
+</div>
+
+<!-- Bottom pill nav -->
+<nav class="nav" id="nav">
+  <div class="nav-indicator" id="navIndicator"></div>
+  <button data-page="today" class="active"><span class="emo">🏠</span><span class="lbl">اليوم</span></button>
+  <button data-page="schedule"><span class="emo">🗓️</span><span class="lbl">الجدول</span></button>
+  <button data-page="money"><span class="emo">💰</span><span class="lbl">الفلوس</span></button>
+  <button data-page="subs"><span class="emo">🔁</span><span class="lbl">الاشتراكات</span></button>
+  <button data-page="tasks"><span class="emo">✅</span><span class="lbl">المهام</span><span class="badge" id="taskBadge" style="display:none">٠</span></button>
+</nav>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button class="btn" style="flex:1" onclick="submitModal()">حفظ ✔</button>
+      <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const LS_KEY = 'monazami_v1';
+const WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MO = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const STATUS = { active:{t:'نشط',c:'green'}, cancelled:{t:'ملغي',c:'gray'}, paused:{t:'متوقف',c:'amber'} };
+
+const DEFAULT = {
+  settings: { foodLimit: 80, incomeAmount: 1000, incomeWeekday: 5 },
+  fixedExpenses: [
+    { id:'fx1', name:'سكن', amount:1640, day:1, note:'كل شهر، يوم ١' },
+    { id:'fx2', name:'مواصلات', min:50, max:100, note:'أسبوعي (من ٥٠ لـ ١٠٠)' }
+  ],
+  planned: [],
+  extras: [],
+  exams: [
+    { id:'ex1', subject:'أخلاقيات المهنة', date:'2026-12-23', start:'12:00', end:'14:00' },
+    { id:'ex2', subject:'مقدمة في الذكاء الاصطناعي', date:'2026-12-28', start:'12:00', end:'14:00' },
+    { id:'ex3', subject:'مقدمة في قواعد البيانات', date:'2026-12-31', start:'12:00', end:'14:00' },
+    { id:'ex4', subject:'مقدمة في نظم الحاسوب', date:'2027-01-04', start:'12:00', end:'14:00' },
+    { id:'ex5', subject:'الطرق العددية', date:'2027-01-11', start:'12:00', end:'14:00' },
+    { id:'ex6', subject:'برمجة', date:'2027-01-14', start:'12:00', end:'14:00' },
+    { id:'ex7', subject:'تكنولوجيا المعلومات', date:'2027-01-18', start:'12:00', end:'14:00' }
+  ],
+  subscriptions: [
+    { id:'sub1', name:'إنترنت', price:150, renewalDay:5, status:'active', note:'أحياناً بييجي قبل يوم ٥ بيوم' },
+    { id:'sub2', name:'سبوتيفاي', price:null, renewalDay:5, status:'active' }
+  ],
+  tasks: [],
+  food: []
+};
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function seedTasks(exams){
+  const t = new Date(); t.setHours(0,0,0,0);
+  return exams.filter(e => parseISO(e.date) >= t).map(e => {
+    const due = parseISO(e.date); due.setDate(due.getDate()-1);
+    return { id:uid(), text:'مذاكرة ' + e.subject + ' — الشفوي والنظري', due: isoOf(due), done:false };
+  });
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      const merged = Object.assign({}, structuredClone(DEFAULT), s);
+      merged.settings = Object.assign({}, DEFAULT.settings, s.settings||{});
+      return merged;
+    }
+  }catch(e){}
+  const fresh = structuredClone(DEFAULT);
+  fresh.tasks = seedTasks(fresh.exams);
+  return fresh;
+}
+let state = load();
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n){ return (n==null||n===''||isNaN(n)) ? '—' : Number(n).toLocaleString('ar-EG'); }
+function toAr(n){ return Number(n).toLocaleString('ar-EG'); }
+function parseISO(s){ const p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function isoOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function today0(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function diffDays(a,b){ return Math.round((b-a)/86400000); }
+function fmtDate(iso){ const d=parseISO(iso); return WD[d.getDay()]+' '+toAr(d.getDate())+' '+MO[d.getMonth()]+' '+toAr(d.getFullYear()); }
+function fmtShort(iso){ const d=parseISO(iso); return WD[d.getDay()]+' '+toAr(d.getDate())+' '+MO[d.getMonth()]; }
+function fmtTime(t){ if(!t) return ''; const p=t.split(':'); return toAr(+p[0]) + ':' + String(p[1]).padStart(2,'٠'); }
+function safeDate(y,m,day){ const last=new Date(y,m+1,0).getDate(); return new Date(y,m,Math.min(day,last)); }
+function nextOccurrence(day, from){
+  let c = safeDate(from.getFullYear(), from.getMonth(), day);
+  if(c < from) c = safeDate(from.getFullYear(), from.getMonth()+1, day);
+  return c;
+}
+function countFridays(y,m){ const last=new Date(y,m+1,0).getDate(); let n=0; for(let d=1;d<=last;d++){ if(new Date(y,m,d).getDay()===5) n++; } return n; }
+function weekBounds(d){ const t=new Date(d); t.setHours(0,0,0,0); const sat=new Date(t); sat.setDate(t.getDate()-((t.getDay()+1)%7)); const fri=new Date(sat); fri.setDate(sat.getDate()+6); return [sat,fri]; }
+function countdownChip(iso){
+  const n = diffDays(today0(), parseISO(iso));
+  if(n<0) return '<span class="chip gray">انتهى</span>';
+  if(n===0) return '<span class="chip red">النهارده!</span>';
+  if(n===1) return '<span class="chip amber">باقي يوم</span>';
+  return '<span class="chip blue">باقي '+toAr(n)+' أيام</span>';
+}
+function countdownText(iso){
+  const n = diffDays(today0(), parseISO(iso));
+  if(n===0) return 'النهارده';
+  if(n===1) return 'بكرة';
+  return 'بعد '+toAr(n)+' أيام';
+}
+
+/* ================= MODAL ================= */
+let modalCb=null, modalFields=[];
+function openModal(title, fields, values, cb){
+  modalCb=cb; modalFields=fields;
+  $('modalTitle').textContent=title;
+  $('modalFields').innerHTML = fields.map(f=>{
+    const v = values && values[f.key]!=null ? values[f.key] : (f.value!=null?f.value:'');
+    if(f.type==='select')
+      return '<div class="field"><label>'+f.label+'</label><select id="mf_'+f.key+'">'+f.options.map(o=>'<option value="'+o.v+'"'+(String(o.v)===String(v)?' selected':'')+'>'+o.t+'</option>').join('')+'</select></div>';
+    return '<div class="field"><label>'+f.label+'</label><input id="mf_'+f.key+'" type="'+f.type+'" value="'+esc(v)+'"'+(f.ph?' placeholder="'+f.ph+'"':'')+(f.step?' step="'+f.step+'"':'')+'></div>';
+  }).join('');
+  $('overlay').classList.add('open');
+}
+function closeModal(){ $('overlay').classList.remove('open'); modalCb=null; }
+function submitModal(){
+  const vals={};
+  modalFields.forEach(f=>{
+    const el=$('mf_'+f.key); let v=el.value;
+    if(f.type==='number') v = v===''?null:parseFloat(v);
+    vals[f.key]=v;
+  });
+  const cb=modalCb; closeModal(); if(cb) cb(vals);
+}
+
+/* ================= NAV ================= */
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.addEventListener('click',()=>switchPage(b.dataset.page));
+});
+function switchPage(p){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===p));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active', s.id==='page-'+p));
+  moveIndicator();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function moveIndicator(){
+  const btn = document.querySelector('#nav button.active');
+  const ind = $('navIndicator');
+  if(!btn) return;
+  ind.style.left = btn.offsetLeft+'px';
+  ind.style.width = btn.offsetWidth+'px';
+}
+window.addEventListener('resize', moveIndicator);
+
+/* ================= TODAY ================= */
+function renderToday(){
+  const now = new Date();
+  const h = now.getHours();
+  $('greet').textContent = (h<12?'صباح الخير ☀️':(h<17?'نهارك سعيد 🌤️':'مساء الخير 🌙'));
+  $('topDate').textContent = fmtDate(isoOf(now));
+
+  const t0 = today0();
+  const upcoming = state.exams.filter(e=>parseISO(e.date)>=t0).sort((a,b)=>a.date.localeCompare(b.date));
+  if(upcoming.length){
+    $('heroSub').textContent = 'أقرب امتحان:';
+    $('heroExam').innerHTML = esc(upcoming[0].subject)+' <span style="font-size:15px; font-weight:700">'+countdownText(upcoming[0].date)+'</span>';
+  } else {
+    $('heroSub').textContent = 'خلصت الامتحانات كلها 🎉';
+    $('heroExam').textContent = 'بالتوفيق في النتيجة!';
+  }
+
+  // food
+  const limit = state.settings.foodLimit;
+  const todayISO = isoOf(now);
+  const [ws,we] = weekBounds(now);
+  const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+
+  const todayEntries = state.food.filter(f=>f.date===todayISO);
+  const spentToday = todayEntries.reduce((s,f)=>s+f.amount,0);
+  const weekEntries = state.food.filter(f=>{ const d=parseISO(f.date); return d>=ws && d<=we; });
+  const spentWeek = weekEntries.reduce((s,f)=>s+f.amount,0);
+  const monthEntries = state.food.filter(f=>f.date.startsWith(ym));
+  const spentMonth = monthEntries.reduce((s,f)=>s+f.amount,0);
+
+  $('foodTodayLimit').textContent = toAr(limit);
+  $('foodTodaySpent').textContent = toAr(spentToday);
+  setBar('foodTodayBar', spentToday, limit);
+  const rem = limit - spentToday;
+  $('foodTodayHint').textContent = spentToday===0 ? 'لسه مسجلتش حاجة النهارده' : (rem>=0 ? 'فاضل '+toAr(rem)+' ج.م من حد النهارده' : 'عديت الحد بـ '+toAr(-rem)+' ج.م ⚠️');
+
+  $('foodTodayList').innerHTML = todayEntries.length ? todayEntries.map(f=>
+    '<div class="entry-row"><span>'+(f.note?esc(f.note):'أكل')+'</span><span><b>'+fmt(f.amount)+' ج.م</b> <button class="del" onclick="delFood(\''+f.id+'\')">✕</button></span></div>'
+  ).join('') : '';
+
+  $('foodWeekSpent').textContent = toAr(spentWeek);
+  $('foodWeekLimit').textContent = toAr(limit*7);
+  setBar('foodWeekBar', spentWeek, limit*7);
+  $('foodMonthSpent').textContent = toAr(spentMonth);
+  $('foodMonthLimit').textContent = toAr(limit*daysInMonth);
+  setBar('foodMonthBar', spentMonth, limit*daysInMonth);
+
+  // soon list
+  let html='';
+  // next income
+  const wd = state.settings.incomeWeekday;
+  const nextInc = new Date(t0); nextInc.setDate(t0.getDate()+ ((wd - t0.getDay() + 7) % 7));
+  html += soonRow('💰','الدخل الجاي: '+fmt(state.settings.incomeAmount)+' ج.م', fmtShort(isoOf(nextInc))+' · '+countdownText(isoOf(nextInc)));
+  // next exam
+  if(upcoming.length) html += soonRow('📝','امتحان: '+esc(upcoming[0].subject), fmtShort(upcoming[0].date)+' · '+countdownText(upcoming[0].date));
+  // next fixed expense
+  const monthlyFixed = state.fixedExpenses.filter(f=>f.day!=null);
+  let nextFx=null;
+  monthlyFixed.forEach(f=>{ const c=nextOccurrence(f.day, t0); if(!nextFx || c<nextFx.c) nextFx={f,c}; });
+  if(nextFx) html += soonRow('📌','مصروف: '+esc(nextFx.f.name)+' — '+fmt(nextFx.f.amount)+' ج.م', fmtShort(isoOf(nextFx.c))+' · '+countdownText(isoOf(nextFx.c)));
+  // next active subscription renewal
+  const act = state.subscriptions.filter(s=>s.status==='active');
+  let nextSub=null;
+  act.forEach(s=>{ const c=nextOccurrence(s.renewalDay, t0); if(!nextSub || c<nextSub.c) nextSub={s,c}; });
+  if(nextSub) html += soonRow('🔁','تجديد: '+esc(nextSub.s.name)+' — '+fmt(nextSub.s.price)+' ج.م', fmtShort(isoOf(nextSub.c))+' · '+countdownText(isoOf(nextSub.c)));
+  // overdue / today open tasks count
+  const openTasks = state.tasks.filter(t=>!t.done);
+  if(openTasks.length) html += soonRow('✅','عندك '+toAr(openTasks.length)+' مهمة مفتوحة', openTasks.filter(t=>t.due<=todayISO).length ? 'في مهام مستحقة النهارده أو فاتت!' : 'كلها تحت السيطرة 💪');
+  $('soonList').innerHTML = html;
+}
+function soonRow(icon,title,sub){
+  return '<div class="row"><span style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">'+icon+'</span><span><b style="font-size:14px">'+title+'</b><br><span class="muted">'+sub+'</span></span></span></div>';
+}
+function setBar(id, spent, limit){
+  const el=$(id), pct = limit>0 ? Math.min(100, spent/limit*100) : 0;
+  el.className = 'progress ' + (spent>limit?'red':(pct>75?'amber':'green'));
+  el.querySelector('i').style.width = pct+'%';
+}
+function addFood(e){
+  e.preventDefault();
+  const amt = parseFloat($('foodAmount').value);
+  if(!(amt>0)) return false;
+  state.food.push({ id:uid(), date:isoOf(new Date()), amount:amt, note:$('foodNote').value.trim() });
+  save(); $('foodAmount').value=''; $('foodNote').value='';
+  renderAll(); return false;
+}
+function delFood(id){ state.food = state.food.filter(f=>f.id!==id); save(); renderAll(); }
+function editFoodLimit(){
+  openModal('تعديل حد الأكل اليومي', [
+    {key:'foodLimit', label:'الحد اليومي (ج.م)', type:'number', step:'any'}
+  ], state.settings, v=>{
+    if(v.foodLimit>0){ state.settings.foodLimit=v.foodLimit; save(); renderAll(); }
+  });
+}
+
+/* ================= SCHEDULE ================= */
+function renderSchedule(){
+  const t0=today0();
+  const list=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));
+  $('examList').innerHTML = list.map(e=>{
+    const d=parseISO(e.date); const past=d<t0;
+    return '<div class="row" style="align-items:flex-start">'+
+      '<span style="flex:1"><b style="font-size:15px'+(past?'; color:#a6abbc':'')+'">'+esc(e.subject)+'</b><br>'+
+      '<span class="muted">'+fmtDate(e.date)+' · من '+fmtTime(e.start)+' لـ '+fmtTime(e.end)+'</span></span>'+
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">'+countdownChip(e.date)+
+      '<span><button class="icon-btn" onclick="editExam(\''+e.id+'\')">✏️</button> '+
+      '<button class="del" onclick="delExam(\''+e.id+'\')">🗑️</button></span></span></div>';
+  }).join('') || '<div class="empty">مفيش امتحانات مسجلة</div>';
+}
+function editExam(id){
+  const e=state.exams.find(x=>x.id===id); if(!e) return;
+  openModal('تعديل مادة', [
+    {key:'subject', label:'اسم المادة', type:'text'},
+    {key:'date', label:'التاريخ', type:'date'},
+    {key:'start', label:'من الساعة', type:'time'},
+    {key:'end', label:'للساعة', type:'time'}
+  ], e, v=>{
+    if(v.subject) e.subject=v.subject;
+    if(v.date) e.date=v.date;
+    if(v.start) e.start=v.start;
+    if(v.end) e.end=v.end;
+    save(); renderAll();
+  });
+}
+function addExam(){
+  openModal('إضافة مادة / امتحان', [
+    {key:'subject', label:'اسم المادة', type:'text'},
+    {key:'date', label:'التاريخ', type:'date'},
+    {key:'start', label:'من الساعة', type:'time', value:'12:00'},
+    {key:'end', label:'للساعة', type:'time', value:'14:00'}
+  ], {}, v=>{
+    if(!v.subject||!v.date) return;
+    state.exams.push({ id:uid(), subject:v.subject, date:v.date, start:v.start||'12:00', end:v.end||'14:00' });
+    save(); renderAll();
+  });
+}
+function delExam(id){ state.exams=state.exams.filter(e=>e.id!==id); save(); renderAll(); }
+
+/* ================= MONEY ================= */
+function renderMoney(){
+  const s=state.settings;
+  const now=new Date(); const t0=today0();
+  $('incWeekly').textContent = fmt(s.incomeAmount)+' ج.م';
+  const fr = countFridays(now.getFullYear(), now.getMonth());
+  $('incFridays').textContent = '('+toAr(fr)+' جمعة)';
+  $('incMonthly').textContent = fmt(fr*s.incomeAmount)+' ج.م';
+  const nextInc = new Date(t0); nextInc.setDate(t0.getDate()+((s.incomeWeekday - t0.getDay() + 7)%7));
+  $('incCountdown').textContent = countdownText(isoOf(nextInc));
+  $('incNextDate').textContent = fmtShort(isoOf(nextInc));
+
+  // fixed
+  $('fixedList').innerHTML = state.fixedExpenses.map(f=>{
+    const val = f.amount!=null ? fmt(f.amount)+' ج.م' : 'من '+fmt(f.min)+' لـ '+fmt(f.max)+' ج.م';
+    return '<div class="row"><span><b>'+esc(f.name)+'</b><br><span class="muted">'+esc(f.note||'')+'</span></span>'+
+      '<span style="display:flex;align-items:center;gap:8px"><b>'+val+'</b>'+
+      '<button class="icon-btn" onclick="editFixed(\''+f.id+'\')">✏️</button>'+
+      '<button class="del" onclick="delFixed(\''+f.id+'\')">🗑️</button></span></div>';
+  }).join('');
+
+  // planned
+  const plannedSorted=[...state.planned].sort((a,b)=>a.date.localeCompare(b.date));
+  $('plannedList').innerHTML = plannedSorted.map(p=>
+    '<div class="row"><span><b>'+esc(p.name)+'</b> '+countdownChip(p.date)+'<br><span class="muted">'+fmtShort(p.date)+'</span></span>'+
+    '<span style="display:flex;align-items:center;gap:8px"><b>'+fmt(p.amount)+' ج.م</b><button class="del" onclick="delPlanned(\''+p.id+'\')">🗑️</button></span></div>'
+  ).join('') || '<div class="empty">لسه مفيش مصاريف مخططة — ضيف اللي ناوي تشتريه</div>';
+
+  // leftover
+  const expected = fr*s.incomeAmount + state.extras.reduce((s2,x)=>s2+x.amount,0);
+  const fixedMonthly = state.fixedExpenses.filter(f=>f.amount!=null).reduce((s2,f)=>s2+f.amount,0)
+    + state.fixedExpenses.filter(f=>f.min!=null).reduce((s2,f)=>s2+f.min*4,0); // conservative: min transport ×4
+  const plannedSum = state.planned.reduce((s2,p)=>s2+p.amount,0);
+  $('calcIncome').textContent = fmt(expected)+' ج.م';
+  $('calcFixed').textContent = fmt(fixedMonthly)+' ج.م';
+  $('calcPlanned').textContent = fmt(plannedSum)+' ج.م';
+  const left = expected - fixedMonthly - plannedSum;
+  const tr = state.fixedExpenses.find(f=>f.min!=null);
+  if(tr){
+    const low = left - (tr.max-tr.min)*4;
+    $('calcLeft').textContent = fmt(low)+' – '+fmt(left)+' ج.م';
+    $('calcLeftTransport').textContent = 'ده بعد حساب المواصلات ('+fmt(tr.min)+'–'+fmt(tr.max)+' أسبوعياً × ٤). ولو الظروف ضاقت، آخر الشهر هيفضل معاك '+fmt(low)+' ج.م.';
+  } else {
+    $('calcLeft').textContent = fmt(left)+' ج.م';
+    $('calcLeftTransport').textContent = '';
+  }
+
+  // extras
+  $('extrasList').innerHTML = [...state.extras].reverse().map(x=>
+    '<div class="entry-row"><span>'+(x.note?esc(x.note):'زيادة')+'</span><span><b style="color:var(--green)">+'+fmt(x.amount)+' ج.م</b> <button class="del" onclick="delExtra(\''+x.id+'\')">✕</button></span></div>'
+  ).join('') || '<div class="empty">فارغ لسه — أول ما توصلك فلوس زيادة سجّلها هنا</div>';
+}
+function editIncome(){
+  const wdOpts = WD.map((w,i)=>({v:i,t:w}));
+  openModal('تعديل الدخل', [
+    {key:'incomeAmount', label:'المصروف الأسبوعي (ج.م)', type:'number', step:'any'},
+    {key:'incomeWeekday', label:'بييجي يوم', type:'select', options:wdOpts}
+  ], state.settings, v=>{
+    if(v.incomeAmount>0) state.settings.incomeAmount=v.incomeAmount;
+    state.settings.incomeWeekday=parseInt(v.incomeWeekday);
+    save(); renderAll();
+  });
+}
+function editFixed(id){
+  const f=state.fixedExpenses.find(x=>x.id===id); if(!f) return;
+  const isRange = f.min!=null;
+  openModal('تعديل: '+f.name, isRange?[
+    {key:'name', label:'الاسم', type:'text'},
+    {key:'min', label:'أقل مبلغ أسبوعي (ج.م)', type:'number', step:'any'},
+    {key:'max', label:'أعلى مبلغ أسبوعي (ج.م)', type:'number', step:'any'},
+    {key:'note', label:'ملاحظة', type:'text'}
+  ]:[
+    {key:'name', label:'الاسم', type:'text'},
+    {key:'amount', label:'المبلغ الشهري (ج.م)', type:'number', step:'any'},
+    {key:'day', label:'يوم السداد في الشهر (رقم)', type:'number'},
+    {key:'note', label:'ملاحظة', type:'text'}
+  ], f, v=>{
+    if(v.name) f.name=v.name;
+    if(isRange){ f.min=v.min; f.max=v.max; } else { if(v.amount>0) f.amount=v.amount; if(v.day>0) f.day=v.day; }
+    f.note=v.note;
+    save(); renderAll();
+  });
+}
+function addFixed(){
+  openModal('إضافة مصروف ثابت', [
+    {key:'name', label:'الاسم', type:'text', ph:'مثال: رصيد موبايل'},
+    {key:'amount', label:'المبلغ الشهري (ج.م)', type:'number', step:'any'},
+    {key:'day', label:'يوم السداد في الشهر (رقم)', type:'number'}
+  ], {}, v=>{
+    if(!v.name||!(v.amount>0)) return;
+    state.fixedExpenses.push({ id:uid(), name:v.name, amount:v.amount, day:v.day||1 });
+    save(); renderAll();
+  });
+}
+function delFixed(id){ state.fixedExpenses=state.fixedExpenses.filter(f=>f.id!==id); save(); renderAll(); }
+function addPlanned(e){
+  e.preventDefault();
+  state.planned.push({ id:uid(), name:$('plannedName').value.trim(), amount:parseFloat($('plannedAmount').value), date:$('plannedDate').value });
+  save(); $('plannedName').value=''; $('plannedAmount').value=''; $('plannedDate').value='';
+  renderAll(); return false;
+}
+function delPlanned(id){ state.planned=state.planned.filter(p=>p.id!==id); save(); renderAll(); }
+function addExtra(e){
+  e.preventDefault();
+  state.extras.push({ id:uid(), amount:parseFloat($('extraAmount').value), note:$('extraNote').value.trim(), date:isoOf(new Date()) });
+  save(); $('extraAmount').value=''; $('extraNote').value='';
+  renderAll(); return false;
+}
+function delExtra(id){ state.extras=state.extras.filter(x=>x.id!==id); save(); renderAll(); }
+
+/* ================= SUBSCRIPTIONS ================= */
+function renderSubs(){
+  const t0=today0();
+  const act = state.subscriptions.filter(s=>s.status==='active');
+  $('subsTotal').textContent = fmt(act.reduce((s,x)=>s+(x.price||0),0))+' ج.م';
+  const paus = state.subscriptions.filter(s=>s.status==='paused').length;
+  const canc = state.subscriptions.filter(s=>s.status==='cancelled').length;
+  $('subsActiveCount').textContent = toAr(act.length)+' نشط'+(paus?' · '+toAr(paus)+' متوقف':'')+(canc?' · '+toAr(canc)+' ملغي':'');
+  $('subsList').innerHTML = state.subscriptions.map(s=>{
+    const st=STATUS[s.status]||STATUS.active;
+    const next=nextOccurrence(s.renewalDay, t0);
+    return '<div class="row" style="align-items:flex-start"><span style="flex:1"><b style="font-size:15px">'+esc(s.name)+'</b> '+
+      '<span class="chip '+st.c+'">'+st.t+'</span><br>'+
+      '<span class="muted">'+(s.price!=null?fmt(s.price)+' ج.م/شهر':'السعر مش مظبوط — دوس تعديل')+' · يتجدد يوم '+toAr(s.renewalDay)+' · الجاي: '+fmtShort(isoOf(next))+' ('+countdownText(isoOf(next))+')</span>'+
+      (s.note?'<br><span class="muted">📝 '+esc(s.note)+'</span>':'')+'</span>'+
+      '<span style="display:flex;gap:6px"><button class="icon-btn" onclick="editSub(\''+s.id+'\')">✏️</button>'+
+      '<button class="del" onclick="delSub(\''+s.id+'\')">🗑️</button></span></div>';
+  }).join('') || '<div class="empty">مفيش اشتراكات</div>';
+}
+function editSub(id){
+  const s=state.subscriptions.find(x=>x.id===id); if(!s) return;
+  openModal('تعديل اشتراك: '+s.name, [
+    {key:'name', label:'الاسم', type:'text'},
+    {key:'price', label:'السعر الشهري (ج.م)', type:'number', step:'any', ph:'سيبه فاضي لو مش عارف'},
+    {key:'renewalDay', label:'يوم التجديد في الشهر (رقم من ١ لـ ٣١)', type:'number'},
+    {key:'status', label:'الحالة', type:'select', options:[{v:'active',t:'نشط'},{v:'paused',t:'متوقف'},{v:'cancelled',t:'ملغي'}]},
+    {key:'note', label:'ملاحظة', type:'text'}
+  ], s, v=>{
+    if(v.name) s.name=v.name;
+    s.price = (v.price==null||isNaN(v.price))?s.price:v.price;
+    if(v.renewalDay>=1&&v.renewalDay<=31) s.renewalDay=Math.round(v.renewalDay);
+    s.status=v.status;
+    s.note=v.note;
+    save(); renderAll();
+  });
+}
+function addSub(){
+  openModal('إضافة اشتراك', [
+    {key:'name', label:'الاسم', type:'text', ph:'مثال: نتفليكس'},
+    {key:'price', label:'السعر الشهري (ج.م)', type:'number', step:'any'},
+    {key:'renewalDay', label:'يوم التجديد في الشهر', type:'number'},
+    {key:'status', label:'الحالة', type:'select', options:[{v:'active',t:'نشط'},{v:'paused',t:'متوقف'},{v:'cancelled',t:'ملغي'}]}
+  ], {status:'active', renewalDay:1}, v=>{
+    if(!v.name) return;
+    state.subscriptions.push({ id:uid(), name:v.name, price:v.price, renewalDay:v.renewalDay||1, status:v.status||'active' });
+    save(); renderAll();
+  });
+}
+function delSub(id){ state.subscriptions=state.subscriptions.filter(s=>s.id!==id); save(); renderAll(); }
+
+/* ================= TASKS ================= */
+function renderTasks(){
+  const t0=today0(); const todayISO=isoOf(t0);
+  const open = state.tasks.filter(t=>!t.done).length;
+  const total = state.tasks.length;
+  $('taskProgress').textContent = 'خلصت '+toAr(total-open)+' من '+toAr(total);
+  $('taskBar').style.width = (total? (total-open)/total*100 : 0)+'%';
+  const badge=$('taskBadge');
+  if(open>0){ badge.style.display='grid'; badge.textContent=toAr(open); } else badge.style.display='none';
+  const list=[...state.tasks].sort((a,b)=>(a.done?1:0)-(b.done?1:0) || a.due.localeCompare(b.due));
+  $('taskList').innerHTML = list.map(t=>{
+    const over = !t.done && t.due < todayISO;
+    return '<div class="row" style="gap:12px">'+
+      '<input type="checkbox" class="task-check" '+(t.done?'checked':'')+' onchange="toggleTask(\''+t.id+'\')">'+
+      '<span style="flex:1"><b class="'+(t.done?'done-t':'')+'" style="font-size:14.5px">'+esc(t.text)+'</b><br>'+
+      '<span class="muted">'+fmtShort(t.due)+(over?' · <b style="color:var(--red)">فاتت!</b>':'')+(t.due===todayISO&&!t.done?' · <b style="color:var(--amber)">النهارده</b>':'')+'</span></span>'+
+      '<button class="del" onclick="delTask(\''+t.id+'\')">🗑️</button></div>';
+  }).join('') || '<div class="empty">مفيش مهام — ضيف أول مهمة 👆</div>';
+}
+function addTask(e){
+  e.preventDefault();
+  state.tasks.push({ id:uid(), text:$('taskText').value.trim(), due:$('taskDue').value, done:false });
+  save(); $('taskText').value=''; $('taskDue').value='';
+  renderAll(); return false;
+}
+function toggleTask(id){ const t=state.tasks.find(x=>x.id===id); if(t){ t.done=!t.done; save(); renderAll(); } }
+function delTask(id){ state.tasks=state.tasks.filter(t=>t.id!==id); save(); renderAll(); }
+
+/* ================= INIT ================= */
+function renderAll(){ renderToday(); renderSchedule(); renderMoney(); renderSubs(); renderTasks(); }
+renderAll();
+moveIndicator();
+setTimeout(moveIndicator, 300);
+</script>
+</body>
+</html>
